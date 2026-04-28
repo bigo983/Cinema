@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<body>
+
+<div th:replace="~{layout :: layout(~{::content})}">
+
+    <div th:fragment="content">
+
+        <div class="page-header">
+            <div>
+                <h2>🛒 El meu carret</h2>
+                <div class="breadcrumb">
+                    Hola, <strong th:text="${username}"></strong>
+                </div>
+            </div>
+            <a th:href="@{/movies/movies}" class="btn btn-ghost">Continuar mirant</a>
+        </div>
+
+        <div th:if="${purchaseMessage}" class="alert alert-info" th:text="${purchaseMessage}"></div>
+
+        <div th:if="${hasItems}" class="alert alert-warning">
+            Els seients del carret no estan reservats. Un altre usuari podria comprar-los abans que tu. Finalitza la compra aviat per assegurar-los.
+        </div>
+
+        <div th:unless="${hasItems}" class="empty-state">
+            No tens seients al carret.
+            <div style="margin-top:14px">
+                <a th:href="@{/movies/movies}" class="btn btn-primary">Anar a cartellera</a>
+            </div>
+        </div>
+
+        <div th:if="${hasItems}">
+            <div th:each="entry : ${cartEntries}" class="card" style="margin-top:18px; padding:18px;">
+                <div class="detail-grid" style="margin-top:0;">
+                    <div class="detail-item">
+                        <span class="detail-label">Pel·lícula</span>
+                        <span class="detail-value" th:text="${entry.screening.movie.title}"></span>
+                    </div>
+                    <div class="detail-item">
+                        <span class="detail-label">Data</span>
+                        <span class="detail-value" th:text="${#temporals.format(entry.screening.dateTime, 'dd/MM/yyyy HH:mm')}"></span>
+                    </div>
+                    <div class="detail-item">
+                        <span class="detail-label">Cinema</span>
+                        <span class="detail-value" th:text="${entry.screening.room.cinema.cinemaName}"></span>
+                    </div>
+                    <div class="detail-item">
+                        <span class="detail-label">Sala</span>
+                        <span class="detail-value" th:text="${entry.screening.room.name}"></span>
+                    </div>
+                </div>
+
+                <table style="margin-top:16px;">
+                    <thead>
+                        <tr>
+                            <th>Seient</th>
+                            <th>Preu</th>
+                            <th>Accions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="seat : ${entry.seats}">
+                            <td>
+                                <span class="badge badge-accent" th:text="|${seat.seatRow}${seat.number}|"></span>
+                            </td>
+                            <td th:text="|${#numbers.formatDecimal(entry.seatPrices[seat.id], 1, 2)} €|"></td>
+                            <td class="actions-cell">
+                                <form th:action="@{/cart/remove}" method="post" class="inline-form"
+                                      onsubmit="return confirm('Vols treure aquest seient del carret?');">
+                                    <input type="hidden" name="seatId" th:value="${seat.id}">
+                                    <button type="submit" class="action-link delete">Treure</button>
+                                </form>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <p style="margin-top:10px; color:var(--muted); font-size:0.88em; text-align:right;">
+                    Subtotal: <strong th:text="|${#numbers.formatDecimal(entry.totalPrice, 1, 2)} €|"></strong>
+                </p>
+            </div>
+
+            <p style="margin-top:10px; color:var(--muted); font-size:0.88em;">
+                Recàrrecs aplicats per tipus de seient: PREMIUM (+<span th:text="${#numbers.formatDecimal(premiumSurcharge, 1, 2)}"></span> €),
+                VIP (+<span th:text="${#numbers.formatDecimal(vipSurcharge, 1, 2)}"></span> €).
+            </p>
+
+            <div class="detail-grid" style="margin-top:20px">
+                <div class="detail-item">
+                    <span class="detail-label">Total entrades</span>
+                    <span class="detail-value" th:text="${quantity}"></span>
+                </div>
+                <div class="detail-item">
+                    <span class="detail-label">Total a pagar</span>
+                    <span class="detail-value">
+                        <span class="badge badge-success" th:text="|${#numbers.formatDecimal(totalPrice, 1, 2)} €|"></span>
+                    </span>
+                </div>
+            </div>
+
+            <form th:action="@{/cart/checkout}" method="post" style="margin-top:20px"
+                  onsubmit="return confirm('Confirmes la compra?');">
+                <button type="submit" class="btn btn-primary">Finalitzar compra</button>
+            </form>
+        </div>
+    </div>
+</div>
+</body>
+
+</html>
